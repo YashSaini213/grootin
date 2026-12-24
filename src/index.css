@@ -1,230 +1,126 @@
-
 @import "tailwindcss";
 @import "@heroui/styles";
 
-:root {
+/* Grootin's existing dark palette, mapped to HeroUI's semantic tokens. */
+:root.dark {
+  --background: #090909;
+  --foreground: #ffffff;
+  --surface: #111111;
+  --surface-foreground: #ffffff;
+  --surface-secondary: #191919;
+  --surface-secondary-foreground: #ffffff;
+  --surface-tertiary: #252525;
+  --surface-tertiary-foreground: #ffffff;
+  --overlay: #191919;
+  --overlay-foreground: #ffffff;
+  --field-background: #191919;
+  --field-foreground: #ffffff;
+  --field-placeholder: #888888;
+  --field-border: #343434;
+  --field-border-width: 1px;
+  --border-width-field: 1px;
+  --field-radius: 0.6rem;
+  --border: #292929;
+  --separator: #292929;
+  --muted: #999999;
+  --accent: #ff642d;
+  --accent-foreground: #ffffff;
+  --focus: #ff642d;
+  --success: #65b879;
+  --success-foreground: #090909;
+  --danger: #ff7777;
+  --radius: 0.75rem;
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #ffffff;
-  background: #090909;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-}
-
-* {
-  box-sizing: border-box;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #090909;
+  background: var(--background);
+  color: var(--foreground);
 }
 
-button,
-input,
-select {
-  font: inherit;
+.app-shell { min-height: 100vh; }
+.release-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: none;
+  padding: 1.5rem;
+  gap: 1.25rem;
 }
-
-.form-section {
-  background: #111111;
-  border: 1px solid #292929;
-  border-radius: 16px;
-  padding: 24px;
+.release-panel [data-slot="card-header"],
+.release-panel [data-slot="card-content"],
+.track-card [data-slot="card-content"] {
+  padding: 0;
 }
-
-.section-heading {
-  color: #ffffff;
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 24px;
+.track-card {
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  padding: 1.25rem;
 }
-
-.field-label {
-  display: block;
-  color: #d5d5d5;
-  font-size: 13px;
-  font-weight: 500;
-  margin-bottom: 9px;
-}
-
-.required {
-  color: #ff642d;
-}
-
-.form-input {
-  width: 100%;
-  min-height: 44px;
-  padding: 11px 13px;
-  color: #ffffff;
-  background: #191919;
-  border: 1px solid #343434;
-  border-radius: 9px;
-  outline: none;
-  transition: border-color 0.2s ease;
-}
-
-.form-input:focus {
-  border-color: #ff642d;
-}
-
-.form-input::placeholder {
-  color: #777777;
-}
-
-select.form-input {
-  color-scheme: dark;
-  cursor: pointer;
-}
-
-input[type="date"].form-input {
-  color-scheme: dark;
-}
-
-.helper-text {
-  color: #777777;
-  font-size: 12px;
-  margin-top: 8px;
-}
-
-.error {
-  color: #ff7777;
-  font-size: 12px;
-  margin-top: 7px;
-}
-
-.upload-area {
-  min-height: 300px;
-  width: 100%;
+.artwork-area {
   display: flex;
+  min-height: 300px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 1.5rem;
   border: 1px dashed #454545;
   border-radius: 13px;
-  background: #191919;
+  background: var(--field-background);
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  overflow-wrap: anywhere;
 }
-
-.upload-area:hover {
-  border-color: #ff642d;
+.artwork-area:hover {
+  border-color: var(--accent);
   background: #1c1714;
 }
-
-/* Music store buttons */
-
-.stores-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  width: 100%;
-}
-
-.store-card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
+.store-option {
   min-width: 0;
-  min-height: 68px;
-  padding: 10px 12px;
-  border: 1px solid #303030;
-  border-radius: 12px;
-  background: #191919;
-  cursor: pointer;
-  transition:
-    border-color 0.22s ease,
-    background 0.22s ease,
-    transform 0.22s ease;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--field-background);
 }
-
-.store-card:hover {
-  border-color: #777777;
-  transform: translateY(-2px);
-}
-
-.store-card-selected {
-  border-color: #ff642d;
+.store-option[data-selected="true"] {
+  border-color: var(--accent);
   background: #2a1a14;
 }
-
-.store-card input {
-  accent-color: #ff642d;
-  flex-shrink: 0;
-}
-
 .store-logo {
   width: 27px;
   height: 27px;
   object-fit: contain;
   flex-shrink: 0;
 }
-
-.store-logo-spotify {
-  width: 27px;
-  height: 27px;
-}
-
-.store-logo-apple-music {
-  width: 27px;
-  height: 27px;
-}
-
-.store-logo-jiosaavn {
+.jio-logo {
   width: 42px;
-  height: 30px;
   padding: 3px;
-  background: #ffffff;
+  background: white;
   border-radius: 5px;
 }
-
-.store-logo-youtube-music {
-  width: 27px;
-  height: 27px;
-}
-
-.store-logo-amazon-music {
-  width: 38px;
-  height: 30px;
-}
-
-.store-platform-name {
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-/* Keep all five stores on one line on smaller screens too */
-
-@media (max-width: 760px) {
-  .stores-grid {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 10px;
-    scrollbar-width: thin;
-    scrollbar-color: #555555 #191919;
-  }
-
-  .store-card {
-    flex: 0 0 175px;
-  }
+.release-thumbnail {
+  display: flex;
+  width: 4rem;
+  height: 4rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--surface-tertiary);
 }
 
 @media (max-width: 480px) {
-  .form-section {
-    padding: 18px;
-  }
+  .release-panel { padding: 1.125rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
