@@ -30,6 +30,17 @@ const STORE_ICONS = {
   'Amazon Music': Radio,
 }
 
+const MUSIC_NOTES = [
+  { symbol: '♪', left: '7%', delay: '0s', size: 30 },
+  { symbol: '♫', left: '18%', delay: '0.25s', size: 38 },
+  { symbol: '♬', left: '30%', delay: '0.1s', size: 27 },
+  { symbol: '♪', left: '42%', delay: '0.4s', size: 42 },
+  { symbol: '♫', left: '55%', delay: '0.15s', size: 34 },
+  { symbol: '♬', left: '68%', delay: '0.35s', size: 29 },
+  { symbol: '♪', left: '80%', delay: '0.05s', size: 39 },
+  { symbol: '♫', left: '92%', delay: '0.3s', size: 31 },
+]
+
 const INITIAL_FORM = {
   title: '',
   artist: '',
@@ -84,6 +95,7 @@ function App() {
   const [coverPreview, setCoverPreview] = useState('')
   const [coverError, setCoverError] = useState('')
   const [success, setSuccess] = useState(false)
+  const [showMusicAnimation, setShowMusicAnimation] = useState(false)
 
   // Save form progress
   useEffect(() => {
@@ -110,6 +122,17 @@ function App() {
 
     return () => URL.revokeObjectURL(imageURL)
   }, [coverFile])
+
+  // Stop music animation after 2.8 seconds
+  useEffect(() => {
+    if (!showMusicAnimation) return
+
+    const timer = setTimeout(() => {
+      setShowMusicAnimation(false)
+    }, 2800)
+
+    return () => clearTimeout(timer)
+  }, [showMusicAnimation])
 
   // Update release details
   const updateField = (field, value) => {
@@ -327,6 +350,7 @@ function App() {
     setCoverFile(null)
     setCoverError('')
     setSuccess(true)
+    setShowMusicAnimation(true)
 
     localStorage.removeItem('grootin_form')
 
@@ -338,6 +362,25 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[#090909] text-white">
+
+      {/* Floating music notes celebration */}
+      {showMusicAnimation && (
+        <div className="music-celebration" aria-hidden="true">
+          {MUSIC_NOTES.map((note, index) => (
+            <span
+              key={`${index}-${showMusicAnimation}`}
+              className="floating-note"
+              style={{
+                left: note.left,
+                animationDelay: note.delay,
+                fontSize: `${note.size}px`,
+              }}
+            >
+              {note.symbol}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Header */}
       <header className="border-b border-[#252525] px-5 md:px-10 py-5">
