@@ -1,17 +1,11 @@
 
 import { useEffect, useState } from 'react'
-import { Button } from '@heroui/react'
 import {
   Upload,
   Plus,
   Trash2,
   Disc3,
   Music2,
-  AudioLines,
-  Apple,
-  Play,
-  Radio,
-  CheckCircle2,
 } from 'lucide-react'
 
 const PLATFORMS = [
@@ -22,24 +16,13 @@ const PLATFORMS = [
   'Amazon Music',
 ]
 
-const STORE_ICONS = {
-  Spotify: AudioLines,
-  'Apple Music': Apple,
-  JioSaavn: Music2,
-  'YouTube Music': Play,
-  'Amazon Music': Radio,
+const STORE_LOGOS = {
+  Spotify: '/logos/spotify.png',
+  'Apple Music': '/logos/apple-music.png',
+  JioSaavn: '/logos/jiosaavn.png',
+  'YouTube Music': '/logos/youtube-music.svg',
+  'Amazon Music': '/logos/amazon-music.png',
 }
-
-const MUSIC_NOTES = [
-  { symbol: '♪', left: '7%', delay: '0s', size: 30 },
-  { symbol: '♫', left: '18%', delay: '0.25s', size: 38 },
-  { symbol: '♬', left: '30%', delay: '0.1s', size: 27 },
-  { symbol: '♪', left: '42%', delay: '0.4s', size: 42 },
-  { symbol: '♫', left: '55%', delay: '0.15s', size: 34 },
-  { symbol: '♬', left: '68%', delay: '0.35s', size: 29 },
-  { symbol: '♪', left: '80%', delay: '0.05s', size: 39 },
-  { symbol: '♫', left: '92%', delay: '0.3s', size: 31 },
-]
 
 const INITIAL_FORM = {
   title: '',
@@ -77,6 +60,41 @@ const getMinimumDate = () => {
   return `${year}-${month}-${day}`
 }
 
+// Create a small thumbnail for the submitted release
+const createCoverThumbnail = (file) => {
+  return new Promise((resolve, reject) => {
+    const image = new Image()
+    const imageURL = URL.createObjectURL(file)
+
+    image.onload = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 160
+      canvas.height = 160
+
+      const context = canvas.getContext('2d')
+
+      if (!context) {
+        URL.revokeObjectURL(imageURL)
+        reject(new Error('Could not create thumbnail.'))
+        return
+      }
+
+      context.drawImage(image, 0, 0, 160, 160)
+
+      URL.revokeObjectURL(imageURL)
+
+      resolve(canvas.toDataURL('image/jpeg', 0.65))
+    }
+
+    image.onerror = () => {
+      URL.revokeObjectURL(imageURL)
+      reject(new Error('Could not read cover image.'))
+    }
+
+    image.src = imageURL
+  })
+}
+
 function App() {
   const [form, setForm] = useState(() => {
     const saved = getSavedData('grootin_form', INITIAL_FORM)
@@ -95,7 +113,7 @@ function App() {
   const [coverPreview, setCoverPreview] = useState('')
   const [coverError, setCoverError] = useState('')
   const [success, setSuccess] = useState(false)
-  const [showMusicAnimation, setShowMusicAnimation] = useState(false)
+  const [attemptedSubmit, setAttemptedSubmit] = useState(false)
 
   // Save form progress
   useEffect(() => {
@@ -123,24 +141,12 @@ function App() {
     return () => URL.revokeObjectURL(imageURL)
   }, [coverFile])
 
-  // Stop music animation after 2.8 seconds
-  useEffect(() => {
-    if (!showMusicAnimation) return
-
-    const timer = setTimeout(() => {
-      setShowMusicAnimation(false)
-    }, 2800)
-
-    return () => clearTimeout(timer)
-  }, [showMusicAnimation])
-
   // Update release details
   const updateField = (field, value) => {
     setForm((prev) => ({
       ...prev,
       [field]: value,
     }))
-    setSuccess(false)
   }
 
   // Change release type
@@ -167,8 +173,6 @@ function App() {
         tracks: updatedTracks,
       }
     })
-
-    setSuccess(false)
   }
 
   // Update track
@@ -181,8 +185,6 @@ function App() {
           : track
       ),
     }))
-
-    setSuccess(false)
   }
 
   // Add track
@@ -245,7 +247,6 @@ function App() {
 
       setCoverFile(file)
       setCoverError('')
-      setSuccess(false)
     }
 
     image.onerror = () => {
@@ -265,8 +266,10 @@ function App() {
         ? prev.stores.filter((item) => item !== store)
         : [...prev.stores, store],
     }))
+  }
 
-    setSuccess(false)
+  const selectAllStores = (checked) => {
+    updateField('stores', checked ? [...PLATFORMS] : [])
   }
 
   // Validation
@@ -327,10 +330,31 @@ function App() {
   const isValid = Object.keys(errors).length === 0
 
   // Submit release
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
+    setAttemptedSubmit(true)
 
-    if (!isValid) return
+    if (!isValid) {
+      const firstError = document.querySelector('.error')
+
+      firstError?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+
+      return
+    }
+
+    let coverThumbnail = ''
+
+    try {
+      coverThumbnail = await createCoverThumbnail(coverFile)
+    } catch {
+      setCoverError(
+        'Could not create cover thumbnail. Please upload again.'
+      )
+      return
+    }
 
     const newRelease = {
       id: Date.now(),
@@ -341,6 +365,7 @@ function App() {
       releaseDate: form.releaseDate,
       tracks: form.tracks,
       stores: form.stores,
+      coverThumbnail,
       status: 'Submitted',
     }
 
@@ -349,8 +374,8 @@ function App() {
     setForm(INITIAL_FORM)
     setCoverFile(null)
     setCoverError('')
+    setAttemptedSubmit(false)
     setSuccess(true)
-    setShowMusicAnimation(true)
 
     localStorage.removeItem('grootin_form')
 
@@ -360,27 +385,11 @@ function App() {
     })
   }
 
+  const allStoresSelected =
+    form.stores.length === PLATFORMS.length
+
   return (
     <div className="min-h-screen bg-[#090909] text-white">
-
-      {/* Floating music notes celebration */}
-      {showMusicAnimation && (
-        <div className="music-celebration" aria-hidden="true">
-          {MUSIC_NOTES.map((note, index) => (
-            <span
-              key={`${index}-${showMusicAnimation}`}
-              className="floating-note"
-              style={{
-                left: note.left,
-                animationDelay: note.delay,
-                fontSize: `${note.size}px`,
-              }}
-            >
-              {note.symbol}
-            </span>
-          ))}
-        </div>
-      )}
 
       {/* Header */}
       <header className="border-b border-[#252525] px-5 md:px-10 py-5">
@@ -396,8 +405,8 @@ function App() {
       <main className="max-w-6xl mx-auto px-5 md:px-10 py-9">
 
         {/* Page heading */}
-        <div className="page-heading mb-8">
-          <div className="flex items-center gap-3 flex-wrap">
+        <div className="mb-8">
+          <div className="flex items-center gap-3">
             <h1 className="text-3xl font-semibold">
               New Release
             </h1>
@@ -413,10 +422,8 @@ function App() {
           </p>
         </div>
 
-        {/* Success message */}
         {success && (
-          <div className="success-message mb-7 rounded-xl border border-[#315a3a] bg-[#142318] text-[#9bdaa6] p-4 flex items-center gap-3">
-            <CheckCircle2 size={20} />
+          <div className="mb-7 rounded-xl border border-[#315a3a] bg-[#142318] text-[#9bdaa6] p-4">
             Release submitted successfully.
           </div>
         )}
@@ -447,7 +454,7 @@ function App() {
                   }
                 />
 
-                {errors.title && (
+                {attemptedSubmit && errors.title && (
                   <p className="error">{errors.title}</p>
                 )}
               </div>
@@ -466,7 +473,7 @@ function App() {
                   }
                 />
 
-                {errors.artist && (
+                {attemptedSubmit && errors.artist && (
                   <p className="error">{errors.artist}</p>
                 )}
               </div>
@@ -496,7 +503,7 @@ function App() {
                     <option>Other</option>
                   </select>
 
-                  {errors.genre && (
+                  {attemptedSubmit && errors.genre && (
                     <p className="error">{errors.genre}</p>
                   )}
                 </div>
@@ -539,7 +546,7 @@ function App() {
                   Release date must be at least 7 days from today.
                 </p>
 
-                {errors.releaseDate && (
+                {attemptedSubmit && errors.releaseDate && (
                   <p className="error">{errors.releaseDate}</p>
                 )}
               </div>
@@ -596,7 +603,7 @@ function App() {
                   </p>
                 )}
 
-                {errors.cover && (
+                {attemptedSubmit && errors.cover && (
                   <p className="error mt-3">{errors.cover}</p>
                 )}
               </div>
@@ -618,7 +625,7 @@ function App() {
                   type="button"
                   onClick={addTrack}
                   disabled={form.tracks.length >= 6}
-                  className="flex items-center gap-2 text-sm text-[#ff642d] font-semibold disabled:opacity-40 hover:text-[#ff865d] transition"
+                  className="flex items-center gap-2 text-sm text-[#ff642d] font-semibold disabled:opacity-40"
                 >
                   <Plus size={17} />
                   Add Track ({form.tracks.length}/6)
@@ -632,7 +639,7 @@ function App() {
                 : 'An EP contains 2 to 6 tracks.'}
             </p>
 
-            {errors.tracks && (
+            {attemptedSubmit && errors.tracks && (
               <p className="error mb-4">{errors.tracks}</p>
             )}
 
@@ -641,7 +648,7 @@ function App() {
               {form.tracks.map((track, index) => (
                 <div
                   key={index}
-                  className="track-card"
+                  className="bg-[#191919] border border-[#292929] rounded-xl p-5"
                 >
 
                   <div className="flex justify-between items-center mb-5">
@@ -654,8 +661,7 @@ function App() {
                         type="button"
                         onClick={() => removeTrack(index)}
                         disabled={form.tracks.length <= 2}
-                        className="text-[#999] hover:text-[#ff642d] disabled:opacity-30 transition"
-                        aria-label={`Remove track ${index + 1}`}
+                        className="text-[#999] hover:text-[#ff642d] disabled:opacity-30"
                       >
                         <Trash2 size={18} />
                       </button>
@@ -678,7 +684,7 @@ function App() {
                         }
                       />
 
-                      {errors[`track-${index}`] && (
+                      {attemptedSubmit && errors[`track-${index}`] && (
                         <p className="error">
                           {errors[`track-${index}`]}
                         </p>
@@ -699,7 +705,7 @@ function App() {
                         }
                       />
 
-                      {errors[`isrc-${index}`] && (
+                      {attemptedSubmit && errors[`isrc-${index}`] && (
                         <p className="error">
                           {errors[`isrc-${index}`]}
                         </p>
@@ -744,37 +750,62 @@ function App() {
             </p>
 
             <div id="stores">
-              <div className="flex flex-wrap gap-3">
 
-                {PLATFORMS.map((platform) => {
-                  const StoreIcon = STORE_ICONS[platform]
-                  const selected = form.stores.includes(platform)
+              <label className="flex items-center gap-3 mb-5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={allStoresSelected}
+                  onChange={(e) =>
+                    selectAllStores(e.target.checked)
+                  }
+                  className="accent-[#ff642d] w-4 h-4"
+                />
 
-                  return (
-                    <label
-                      key={platform}
-                      className={`store-card ${selected ? 'selected' : ''}`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selected}
-                        onChange={() => toggleStore(platform)}
-                        className="w-4 h-4"
-                      />
+                <span className="text-sm font-semibold">
+                  Select all
+                </span>
+              </label>
 
-                      <StoreIcon className="store-icon" />
+              <div className="stores-grid">
 
-                      <span className="text-sm font-medium text-white">
-                        {platform}
-                      </span>
-                    </label>
-                  )
-                })}
+                {PLATFORMS.map((platform) => (
+                  <label
+                    key={platform}
+                    className={`store-card ${
+                      form.stores.includes(platform)
+                        ? 'store-card-selected'
+                        : ''
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={form.stores.includes(platform)}
+                      onChange={() => toggleStore(platform)}
+                    />
+
+                    <img
+                      src={STORE_LOGOS[platform]}
+                      alt={`${platform} logo`}
+                      className={`store-logo ${
+                        platform === 'JioSaavn'
+                          ? 'store-logo-jiosaavn'
+                          : platform === 'Amazon Music'
+                            ? 'store-logo-amazon-music'
+                            : ''
+                      }`}
+                    />
+
+                    <span className="store-platform-name">
+                      {platform}
+                    </span>
+                  </label>
+                ))}
 
               </div>
+
             </div>
 
-            {errors.stores && (
+            {attemptedSubmit && errors.stores && (
               <p className="error mt-4">{errors.stores}</p>
             )}
 
@@ -789,13 +820,12 @@ function App() {
                 : 'All fields are valid. Ready to submit.'}
             </p>
 
-            <Button
+            <button
               type="submit"
-              isDisabled={!isValid}
-              className="submit-button w-full sm:w-auto px-10 py-4 rounded-xl bg-[#ff642d] text-white font-semibold hover:bg-[#e95724] transition disabled:bg-[#393939] disabled:text-[#777] disabled:cursor-not-allowed"
+              className="w-full sm:w-auto px-10 py-4 rounded-xl bg-[#ff642d] text-white font-semibold hover:bg-[#e95724] transition"
             >
               Submit Release
-            </Button>
+            </button>
 
           </div>
 
@@ -828,14 +858,25 @@ function App() {
               {releases.map((release) => (
                 <div
                   key={release.id}
-                  className="release-item bg-[#111111] border border-[#292929] rounded-xl p-5 flex items-center gap-4"
+                  className="bg-[#111111] border border-[#292929] rounded-xl p-5 flex items-center gap-4"
                 >
 
-                  <div className="w-16 h-16 shrink-0 rounded-lg bg-[#252525] flex items-center justify-center">
-                    <Music2
-                      size={27}
-                      className="text-[#ff642d]"
-                    />
+                  {/* Cover thumbnail */}
+                  <div className="w-16 h-16 shrink-0 rounded-lg bg-[#252525] overflow-hidden flex items-center justify-center">
+
+                    {release.coverThumbnail ? (
+                      <img
+                        src={release.coverThumbnail}
+                        alt={`${release.title} cover art`}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Music2
+                        size={27}
+                        className="text-[#ff642d]"
+                      />
+                    )}
+
                   </div>
 
                   <div className="flex-1 min-w-0">
@@ -869,6 +910,7 @@ function App() {
         </section>
 
       </main>
+
     </div>
   )
 }
