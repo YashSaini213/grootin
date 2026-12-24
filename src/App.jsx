@@ -1,11 +1,17 @@
 
 import { useEffect, useState } from 'react'
+import { Button } from '@heroui/react'
 import {
   Upload,
   Plus,
   Trash2,
   Disc3,
   Music2,
+  AudioLines,
+  Apple,
+  Play,
+  Radio,
+  CheckCircle2,
 } from 'lucide-react'
 
 const PLATFORMS = [
@@ -15,6 +21,14 @@ const PLATFORMS = [
   'YouTube Music',
   'Amazon Music',
 ]
+
+const STORE_ICONS = {
+  Spotify: AudioLines,
+  'Apple Music': Apple,
+  JioSaavn: Music2,
+  'YouTube Music': Play,
+  'Amazon Music': Radio,
+}
 
 const INITIAL_FORM = {
   title: '',
@@ -92,7 +106,6 @@ function App() {
     }
 
     const imageURL = URL.createObjectURL(coverFile)
-
     setCoverPreview(imageURL)
 
     return () => URL.revokeObjectURL(imageURL)
@@ -104,6 +117,7 @@ function App() {
       ...prev,
       [field]: value,
     }))
+    setSuccess(false)
   }
 
   // Change release type
@@ -130,6 +144,8 @@ function App() {
         tracks: updatedTracks,
       }
     })
+
+    setSuccess(false)
   }
 
   // Update track
@@ -142,6 +158,8 @@ function App() {
           : track
       ),
     }))
+
+    setSuccess(false)
   }
 
   // Add track
@@ -204,6 +222,7 @@ function App() {
 
       setCoverFile(file)
       setCoverError('')
+      setSuccess(false)
     }
 
     image.onerror = () => {
@@ -223,10 +242,8 @@ function App() {
         ? prev.stores.filter((item) => item !== store)
         : [...prev.stores, store],
     }))
-  }
 
-  const selectAllStores = (checked) => {
-    updateField('stores', checked ? [...PLATFORMS] : [])
+    setSuccess(false)
   }
 
   // Validation
@@ -319,9 +336,6 @@ function App() {
     })
   }
 
-  const allStoresSelected =
-    form.stores.length === PLATFORMS.length
-
   return (
     <div className="min-h-screen bg-[#090909] text-white">
 
@@ -339,14 +353,15 @@ function App() {
       <main className="max-w-6xl mx-auto px-5 md:px-10 py-9">
 
         {/* Page heading */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3">
+        <div className="page-heading mb-8">
+          <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-3xl font-semibold">
               New Release
             </h1>
 
             <span className="bg-[#ff642d] text-white text-xs font-semibold px-3 py-1.5 rounded-full">
-              {form.tracks.length} {form.tracks.length === 1 ? 'track' : 'tracks'}
+              {form.tracks.length}{' '}
+              {form.tracks.length === 1 ? 'track' : 'tracks'}
             </span>
           </div>
 
@@ -355,8 +370,10 @@ function App() {
           </p>
         </div>
 
+        {/* Success message */}
         {success && (
-          <div className="mb-7 rounded-xl border border-[#315a3a] bg-[#142318] text-[#9bdaa6] p-4">
+          <div className="success-message mb-7 rounded-xl border border-[#315a3a] bg-[#142318] text-[#9bdaa6] p-4 flex items-center gap-3">
+            <CheckCircle2 size={20} />
             Release submitted successfully.
           </div>
         )}
@@ -558,7 +575,7 @@ function App() {
                   type="button"
                   onClick={addTrack}
                   disabled={form.tracks.length >= 6}
-                  className="flex items-center gap-2 text-sm text-[#ff642d] font-semibold disabled:opacity-40"
+                  className="flex items-center gap-2 text-sm text-[#ff642d] font-semibold disabled:opacity-40 hover:text-[#ff865d] transition"
                 >
                   <Plus size={17} />
                   Add Track ({form.tracks.length}/6)
@@ -581,7 +598,7 @@ function App() {
               {form.tracks.map((track, index) => (
                 <div
                   key={index}
-                  className="bg-[#191919] border border-[#292929] rounded-xl p-5"
+                  className="track-card"
                 >
 
                   <div className="flex justify-between items-center mb-5">
@@ -594,7 +611,8 @@ function App() {
                         type="button"
                         onClick={() => removeTrack(index)}
                         disabled={form.tracks.length <= 2}
-                        className="text-[#999] hover:text-[#ff642d] disabled:opacity-30"
+                        className="text-[#999] hover:text-[#ff642d] disabled:opacity-30 transition"
+                        aria-label={`Remove track ${index + 1}`}
                       >
                         <Trash2 size={18} />
                       </button>
@@ -634,11 +652,7 @@ function App() {
                         placeholder="INGR02600143"
                         value={track.isrc}
                         onChange={(e) =>
-                          updateTrack(
-                            index,
-                            'isrc',
-                            e.target.value
-                          )
+                          updateTrack(index, 'isrc', e.target.value)
                         }
                       />
 
@@ -658,11 +672,7 @@ function App() {
                         className="form-input"
                         value={track.explicit}
                         onChange={(e) =>
-                          updateTrack(
-                            index,
-                            'explicit',
-                            e.target.value
-                          )
+                          updateTrack(index, 'explicit', e.target.value)
                         }
                       >
                         <option value="No">No</option>
@@ -691,48 +701,34 @@ function App() {
             </p>
 
             <div id="stores">
-
-              <label className="flex items-center gap-3 mb-5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={allStoresSelected}
-                  onChange={(e) =>
-                    selectAllStores(e.target.checked)
-                  }
-                  className="accent-[#ff642d] w-4 h-4"
-                />
-
-                <span className="text-sm font-semibold">
-                  Select all
-                </span>
-              </label>
-
               <div className="flex flex-wrap gap-3">
 
-                {PLATFORMS.map((platform) => (
-                  <label
-                    key={platform}
-                    className={`flex items-center gap-2 border rounded-xl px-4 py-3 cursor-pointer transition ${
-                      form.stores.includes(platform)
-                        ? 'border-[#ff642d] bg-[#2a1a14]'
-                        : 'border-[#303030] bg-[#191919]'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={form.stores.includes(platform)}
-                      onChange={() => toggleStore(platform)}
-                      className="accent-[#ff642d] w-4 h-4"
-                    />
+                {PLATFORMS.map((platform) => {
+                  const StoreIcon = STORE_ICONS[platform]
+                  const selected = form.stores.includes(platform)
 
-                    <span className="text-sm">
-                      {platform}
-                    </span>
-                  </label>
-                ))}
+                  return (
+                    <label
+                      key={platform}
+                      className={`store-card ${selected ? 'selected' : ''}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={() => toggleStore(platform)}
+                        className="w-4 h-4"
+                      />
+
+                      <StoreIcon className="store-icon" />
+
+                      <span className="text-sm font-medium text-white">
+                        {platform}
+                      </span>
+                    </label>
+                  )
+                })}
 
               </div>
-
             </div>
 
             {errors.stores && (
@@ -750,13 +746,13 @@ function App() {
                 : 'All fields are valid. Ready to submit.'}
             </p>
 
-            <button
+            <Button
               type="submit"
-              disabled={!isValid}
-              className="w-full sm:w-auto px-10 py-4 rounded-xl bg-[#ff642d] text-white font-semibold hover:bg-[#e95724] transition disabled:bg-[#393939] disabled:text-[#777] disabled:cursor-not-allowed"
+              isDisabled={!isValid}
+              className="submit-button w-full sm:w-auto px-10 py-4 rounded-xl bg-[#ff642d] text-white font-semibold hover:bg-[#e95724] transition disabled:bg-[#393939] disabled:text-[#777] disabled:cursor-not-allowed"
             >
               Submit Release
-            </button>
+            </Button>
 
           </div>
 
@@ -780,7 +776,6 @@ function App() {
               <p className="font-semibold">
                 No releases submitted yet.
               </p>
-
             </div>
 
           ) : (
@@ -790,7 +785,7 @@ function App() {
               {releases.map((release) => (
                 <div
                   key={release.id}
-                  className="bg-[#111111] border border-[#292929] rounded-xl p-5 flex items-center gap-4"
+                  className="release-item bg-[#111111] border border-[#292929] rounded-xl p-5 flex items-center gap-4"
                 >
 
                   <div className="w-16 h-16 shrink-0 rounded-lg bg-[#252525] flex items-center justify-center">
@@ -807,7 +802,8 @@ function App() {
                     </h3>
 
                     <p className="text-xs text-[#888] mt-1">
-                      {release.releaseType} · {release.tracks.length} {release.tracks.length === 1 ? 'track' : 'tracks'}
+                      {release.releaseType} · {release.tracks.length}{' '}
+                      {release.tracks.length === 1 ? 'track' : 'tracks'}
                     </p>
 
                     <p className="text-xs text-[#888] mt-1">
@@ -830,7 +826,6 @@ function App() {
         </section>
 
       </main>
-
     </div>
   )
 }

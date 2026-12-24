@@ -1,10 +1,11 @@
 
 @import "tailwindcss";
+@import "@heroui/styles";
 
 :root {
   font-family: Inter, Arial, sans-serif;
-  background: #f5efe5;
-  color: #211810;
+  background: #090909;
+  color: #ffffff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -21,28 +22,34 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f5efe5;
-  color: #211810;
+  background: #090909;
+  color: #ffffff;
 }
 
-button {
-  cursor: pointer;
-  font-family: inherit;
-}
-
+button,
 input,
 select {
   font-family: inherit;
 }
 
+button {
+  cursor: pointer;
+}
+
 /* Main cards */
 
 .form-section {
-  background: #fffdf9;
-  border: 1px solid #e8ddcc;
+  background: #111111;
+  border: 1px solid #292929;
   border-radius: 16px;
   padding: 28px;
-  box-shadow: 0 5px 20px rgba(53, 39, 29, 0.035);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  animation: fade-up 0.65s ease both;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.form-section:hover {
+  border-color: #414141;
 }
 
 /* Section headings */
@@ -50,7 +57,7 @@ select {
 .section-heading {
   font-size: 20px;
   font-weight: 600;
-  color: #35271d;
+  color: #ffffff;
   margin-bottom: 24px;
 }
 
@@ -60,14 +67,14 @@ select {
   display: block;
   font-size: 12px;
   font-weight: 700;
-  color: #887762;
+  color: #999999;
   margin-bottom: 9px;
   text-transform: uppercase;
   letter-spacing: 0.7px;
 }
 
 .required {
-  color: #a87952;
+  color: #ff642d;
 }
 
 /* Inputs */
@@ -75,59 +82,61 @@ select {
 .form-input {
   width: 100%;
   padding: 13px 15px;
-  border: 1px solid #e5d9c8;
+  border: 1px solid #303030;
   border-radius: 11px;
-  background: #faf7f1;
-  color: #35271d;
+  background: #191919;
+  color: #ffffff;
   outline: none;
   font-size: 14px;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    background 0.2s ease;
 }
 
 .form-input:focus {
-  border-color: #98734f;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(152, 115, 79, 0.09);
+  border-color: #ff642d;
+  background: #1d1d1d;
+  box-shadow: 0 0 0 3px rgba(255, 100, 45, 0.12);
 }
 
 .form-input::placeholder {
-  color: #b1a18e;
+  color: #666666;
 }
 
 .form-input option {
-  background: #fffdf9;
-  color: #35271d;
+  background: #191919;
+  color: #ffffff;
 }
 
 input[type="date"] {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 /* Upload area */
 
 .upload-area {
   min-height: 300px;
-  border: 2px dashed #d7c5ac;
+  border: 2px dashed #383838;
   border-radius: 14px;
-  background: #faf7f1;
+  background: #191919;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 25px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.25s ease;
 }
 
 .upload-area:hover {
-  border-color: #98734f;
-  background: #f3eadc;
+  border-color: #ff642d;
+  background: #211712;
+  transform: translateY(-2px);
 }
 
 /* Helper text */
 
 .helper-text {
-  color: #9b8a76;
+  color: #777777;
   font-size: 12px;
   margin-top: 8px;
 }
@@ -135,7 +144,7 @@ input[type="date"] {
 /* Validation */
 
 .error {
-  color: #b44d3b;
+  color: #ff8065;
   font-size: 12px;
   margin-top: 6px;
   line-height: 1.5;
@@ -144,15 +153,133 @@ input[type="date"] {
 /* Checkboxes */
 
 input[type="checkbox"] {
-  accent-color: #765438;
+  accent-color: #ff642d;
   cursor: pointer;
+}
+
+/* Store cards */
+
+.store-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 16px;
+  border: 1px solid #303030;
+  border-radius: 12px;
+  background: #191919;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.store-card:hover {
+  border-color: #ff642d;
+  background: #211712;
+  transform: translateY(-3px);
+}
+
+.store-card.selected {
+  border-color: #ff642d;
+  background: #2a1a14;
+  box-shadow: 0 0 0 1px rgba(255, 100, 45, 0.12);
+}
+
+.store-icon {
+  width: 22px;
+  height: 22px;
+  color: #bdbdbd;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.store-card.selected .store-icon {
+  color: #ff642d;
+  transform: scale(1.12);
+}
+
+/* Track cards */
+
+.track-card {
+  background: #191919;
+  border: 1px solid #292929;
+  border-radius: 12px;
+  padding: 20px;
+  animation: fade-up 0.35s ease both;
+}
+
+/* Page animations */
+
+.page-heading {
+  animation: fade-up 0.5s ease both;
+}
+
+.submit-button {
+  transition: transform 0.2s ease, background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.submit-button:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255, 100, 45, 0.2);
+}
+
+.submit-button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.release-item {
+  animation: fade-up 0.45s ease both;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.release-item:hover {
+  border-color: #ff642d;
+  transform: translateY(-2px);
+}
+
+/* Success message */
+
+.success-message {
+  animation: fade-up 0.35s ease both;
+}
+
+/* Keyframes */
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Focus */
+
+button:focus-visible,
+.store-card:focus-within {
+  outline: 2px solid #ff642d;
+  outline-offset: 3px;
 }
 
 /* Text selection */
 
 ::selection {
-  background: #b99a76;
-  color: white;
+  background: #ff642d;
+  color: #ffffff;
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Mobile */
