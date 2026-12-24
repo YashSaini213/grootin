@@ -1,0 +1,172 @@
+
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, Arial, sans-serif;
+  background: #f5efe5;
+  color: #211810;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #f5efe5;
+  color: #211810;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+input,
+select {
+  font-family: inherit;
+}
+
+/* Main cards */
+
+.form-section {
+  background: #fffdf9;
+  border: 1px solid #e8ddcc;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 5px 20px rgba(53, 39, 29, 0.035);
+}
+
+/* Section headings */
+
+.section-heading {
+  font-size: 20px;
+  font-weight: 600;
+  color: #35271d;
+  margin-bottom: 24px;
+}
+
+/* Labels */
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #887762;
+  margin-bottom: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.required {
+  color: #a87952;
+}
+
+/* Inputs */
+
+.form-input {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #e5d9c8;
+  border-radius: 11px;
+  background: #faf7f1;
+  color: #35271d;
+  outline: none;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.form-input:focus {
+  border-color: #98734f;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(152, 115, 79, 0.09);
+}
+
+.form-input::placeholder {
+  color: #b1a18e;
+}
+
+.form-input option {
+  background: #fffdf9;
+  color: #35271d;
+}
+
+input[type="date"] {
+  color-scheme: light;
+}
+
+/* Upload area */
+
+.upload-area {
+  min-height: 300px;
+  border: 2px dashed #d7c5ac;
+  border-radius: 14px;
+  background: #faf7f1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.upload-area:hover {
+  border-color: #98734f;
+  background: #f3eadc;
+}
+
+/* Helper text */
+
+.helper-text {
+  color: #9b8a76;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+/* Validation */
+
+.error {
+  color: #b44d3b;
+  font-size: 12px;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+/* Checkboxes */
+
+input[type="checkbox"] {
+  accent-color: #765438;
+  cursor: pointer;
+}
+
+/* Text selection */
+
+::selection {
+  background: #b99a76;
+  color: white;
+}
+
+/* Mobile */
+
+@media (max-width: 640px) {
+  .form-section {
+    padding: 20px;
+  }
+
+  .section-heading {
+    font-size: 18px;
+  }
+
+  .upload-area {
+    min-height: 240px;
+  }
+}
